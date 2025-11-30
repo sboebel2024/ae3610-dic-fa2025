@@ -71,8 +71,8 @@ def analyze_vic_csv(filename):
         "I_mm4": I,
         "Moment_Nmm": M,
         "MaxStress_MPa": M*y_max/I,
-        "ET_MPa": ET,
-        "EC_MPa": EC,
+        "ET_MPa": EC,
+        "EC_MPa": ET,
         "PoissonRatio": nu_avg
     }])
     results.to_csv("4pt_moduli.csv", index=False)
@@ -85,8 +85,8 @@ def analyze_vic_csv(filename):
 
     # Fitted regions
     x_fit = np.linspace(exx.min(), exx.max(), 200)
-    plt.plot(x_fit, ET*x_fit + bT, "b-", label=f"Tensile fit ET={ET:.2f} MPa")
-    plt.plot(x_fit, EC*x_fit + bC, "r-", label=f"Comp. fit EC={EC:.2f} MPa")
+    plt.plot(x_fit, ET*x_fit + bT, "b-", label=f"Tensile fit ET={EC:.2f} MPa")
+    plt.plot(x_fit, EC*x_fit + bC, "r-", label=f"Comp. fit EC={ET:.2f} MPa")
 
     plt.xlabel("Strain εx")
     plt.ylabel("Stress σx [MPa]")

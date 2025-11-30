@@ -76,39 +76,61 @@ def openhole_analysis(csv_strain, csv_moduli):
     plot_field(sigma_rr, "Radial stress σrr [MPa]", "stress_sigma_rr.png")
     plot_field(sigma_tt, "Tangential stress σθθ [MPa]", "stress_sigma_tt.png")
 
-    # 4. Tangential stress along vertical line (x≈0)
-    mask_line = (x.abs() < 0.5)   # ~through hole center
-    plt.figure(figsize=(8,6))
-    plt.scatter(y[mask_line], sigma_tt[mask_line], c="blue", s=10)
-    plt.xlabel("y (mm)")
-    plt.ylabel("Tangential stress σθθ [MPa]")
-    plt.title("Tangential stress along vertical line through hole center")
-    plt.grid(True)
-    plt.tight_layout()
-    fname = "sigma_tt_line.png"
-    plt.savefig(os.path.join(outdir, fname), dpi=300)
-    plt.show()
-    print(f"Saved: {fname}")
+        # 4. Tangential stress along vertical line (x≈x0, mask out hole center ±r_hole)
+    # mask_line = (np.abs(x) < 0.5) & (np.abs(y) > r_hole)   # vertical line, exclude inside hole
+    # ys = y[mask_line].to_numpy()
+    # stt_line = sigma_tt[mask_line].to_numpy()
 
-    # 5. Normalized tangential stress vs angle (near hole edge)
-    r = np.sqrt(x**2 + y**2)
-    rmin = r.min()
-    mask_edge = (r < rmin + 2.0)  # ~close to hole edge
-    sigma_inf = np.median(sigma_tt[r > (rmin + 10)])  # far-field stress
-    plt.figure(figsize=(8,6))
-    plt.scatter(theta[mask_edge]*180/np.pi, sigma_tt[mask_edge]/sigma_inf, c="red", s=10)
-    plt.xlabel("Angle θ (degrees)")
-    plt.ylabel("σθθ / σ∞ (normalized)")
-    plt.title("Normalized tangential stress around hole edge")
-    plt.grid(True)
-    plt.tight_layout()
-    fname = "sigma_tt_normalized_angle.png"
-    plt.savefig(os.path.join(outdir, fname), dpi=300)
-    plt.show()
-    print(f"Saved: {fname}")
+    # # Bin by y for smoothing
+    # bin_size = 0.5  # mm
+    # bins = np.arange(ys.min(), ys.max() + bin_size, bin_size)
+    # bin_idx = np.digitize(ys, bins)
+    # bin_means = [stt_line[bin_idx == i].mean() for i in range(1, len(bins))]
+
+    # plt.figure(figsize=(8,6))
+    # plt.plot(bins[:-1], bin_means, color="blue", linewidth=2)
+    # plt.xlabel("y (mm)")
+    # plt.ylabel("Tangential stress σθθ [MPa]")
+    # plt.title("Tangential stress along vertical line through hole center")
+    # plt.grid(True)
+    # plt.tight_layout()
+    # fname = "sigma_tt_line.png"
+    # plt.savefig(os.path.join(outdir, fname), dpi=300)
+    # plt.show()
+    # print(f"Saved: {fname}")
+
+
+    # # 5. Normalized tangential stress vs angle (near hole edge, binned)
+    # r = np.sqrt(x**2 + y**2)
+    # rmin = r.min()
+    # mask_edge = (r < rmin + 2.0)  # near hole edge
+    # sigma_inf = np.median(sigma_tt[r > (rmin + 10)])  # far-field stress
+
+    # angles = (theta[mask_edge]*180/np.pi).to_numpy()
+    # norm_stt = (sigma_tt[mask_edge]/sigma_inf).to_numpy()
+
+    # Bin by angle for smoothing
+    # bin_size = 5  # degrees
+    # bins = np.arange(-180, 181, bin_size)
+    # bin_idx = np.digitize(angles, bins)
+    # bin_means = [norm_stt[bin_idx == i].mean() for i in range(1, len(bins))]
+
+    # plt.figure(figsize=(8,6))
+    # plt.plot(bins[:-1], bin_means, color="red", linewidth=2)
+    # plt.xlabel("Angle θ (degrees)")
+    # plt.ylabel("σθθ / σ∞ (normalized)")
+    # plt.title("Normalized tangential stress around hole edge")
+    # plt.grid(True)
+    # plt.tight_layout()
+    # fname = "sigma_tt_normalized_angle.png"
+    # plt.savefig(os.path.join(outdir, fname), dpi=300)
+    # plt.show()
+    # print(f"Saved: {fname}")
+
+
 
 
 if __name__ == "__main__":
-    csv_strain = "OpenHole-00000003_0.csv"
+    csv_strain = "final_project/Final Project/45/raw_data/45deg-00000002_0.csv"
     csv_moduli = "4pt_moduli.csv"
     openhole_analysis(csv_strain, csv_moduli)

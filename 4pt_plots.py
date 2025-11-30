@@ -15,10 +15,19 @@ def plot_strain_maps(filename):
     x = df['x_c']
     y = df['y_c']
 
+    mask = (y >= -0.9) & (y <= -0.3)
+
     # Strain components
     exx = df['exx']
     eyy = df['eyy']
     exy = df['exy']
+
+    # Fix issues at border of beam
+    x = x[mask]
+    y = y[mask]
+    exx = exx[mask]
+    eyy = eyy[mask]
+    exy = exy[mask]
 
     # Only the requested fields
     strain_fields = {
@@ -57,5 +66,5 @@ def plot_strain_maps(filename):
         print(f"Saved: {outfile}")
 
 if __name__ == "__main__":
-    filename = "4pt-00000002_0.csv"   # change to your CSV file
+    filename = "final_project/Final Project/90/raw_data/90deg-00000005_0.csv"   # change to your CSV file
     plot_strain_maps(filename)
